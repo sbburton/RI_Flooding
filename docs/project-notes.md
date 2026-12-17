@@ -19,7 +19,7 @@ The estimate for each building is **value × percent damaged**, and the percent 
 | Building value | Warwick's property records, or the National Structure Inventory |
 | Flood height | FEMA's flood elevations. 1,427 of the 1,611 buildings touch a zone that has one. |
 | Ground height | National Structure Inventory, or state lidar |
-| First-floor height | National Structure Inventory (an estimate for each building) |
+| First-floor height | National Structure Inventory (a typical height for each foundation type, not a measurement), or FEMA elevation certificates the city has on file |
 | Percent damaged at each depth | Damage curves from FEMA's Hazus model |
 
 ### Which building value?
@@ -30,7 +30,7 @@ The estimate for each building is **value × percent damaged**, and the percent 
 - Market value isn't repair cost. Damage estimates need the cost to rebuild.
 - The site looks up one property at a time. Covering the whole city means asking the assessor for a data export and a parcel map.
 
-**The [National Structure Inventory](https://www.hec.usace.army.mil/confluence/nsi)** from the US Army Corps of Engineers is a free download. It has an estimated value, foundation type and first-floor height for each structure. The values are modeled, so they're better for totals than for any single house.
+**The [National Structure Inventory](https://www.hec.usace.army.mil/confluence/nsi)** from the US Army Corps of Engineers is a free download. It has an estimated value, foundation type and first-floor height for each structure. The values are modeled from building type, size and age, and the heights are typical ones for each foundation type. The Corps describes it as a [modeled inventory, not a building-by-building check](https://www.hec.usace.army.mil/confluence/nsi/technicalreferences/latest/technical-documentation), so it's better for totals than for any single house.
 
 The best plan is to start with the inventory, then check its totals against the city's records.
 
@@ -48,14 +48,16 @@ The inventory has 1,328 Warwick structures in the floodplain, close to this proj
 
 ## Sea level rise: how would the numbers change?
 
-The same steps can be run again with higher water, for example 1, 2, 3 and 5 feet.
+The same steps can be run again with higher water, for example 1, 3, 5 and 7 feet.
 
 - **More buildings flood,** because the floodplain spreads inland.
 - **The same buildings flood deeper,** so each one costs more.
 - **The increase probably won't be steady.** Costs can jump once water reaches a low, flat neighborhood. Finding those jumps may be the most useful result.
 - **Big floods come more often.** Today's 100-year flood has about a 26% chance of happening at least once in 30 years. Higher seas raise that.
 
-**Data:** [STORMTOOLS](https://stormtools-mainpage-crc-uri.hub.arcgis.com/), from the University of Rhode Island, maps coastal storm flooding with and without sea level rise. Its 100-year depth layer for Narragansett Bay is online today. The next step is finding its sea level rise layers for Warwick. A simpler backup is to raise FEMA's flood elevations by each amount and compare them with ground height. That ignores how waves and surge change, so it would only be a rough estimate.
+**Data:** [STORMTOOLS](https://stormtools-mainpage-crc-uri.hub.arcgis.com/), from the University of Rhode Island, maps coastal storm flooding with and without sea level rise. RIGIS has a version for the state's whole coast, [the 100-year storm plus 0, 1, 3, 5 and 7 feet of sea level rise](https://www.rigis.org/datasets/f5c6e89646c54c8a8d6922b58a199832), and it covers Warwick.
+
+STORMTOOLS isn't FEMA's map with more water added. It uses a cautious (upper 95% confidence) estimate of the storm surge, so it floods more land even with no sea level rise. It also leaves out river flooding, such as the Pawtuxet. The fair comparison is STORMTOOLS today against STORMTOOLS with higher seas, not FEMA today against STORMTOOLS later.
 
 ## More questions
 
@@ -77,7 +79,7 @@ The same steps can be run again with higher water, for example 1, 2, 3 and 5 fee
 | **People** | | |
 | How many residents are in the floodplain, and how many are over 65? | National Structure Inventory, Census | Next |
 | Are lower-income neighborhoods more exposed? | Census income data | Next |
-| How many buildings have flood insurance? | [FEMA policy data](https://catalog.data.gov/dataset/fima-nfip-redacted-policies-openfema), by area, not address | Next |
+| How many buildings have flood insurance? | [FEMA policy data](https://www.fema.gov/openfema-data-page/nfip-redacted-policies-v3), by area, not address | Next |
 | **City services** | | |
 | Which neighborhoods would be cut off when roads flood? | Road network, flood depths | Next |
 | Are fire stations, schools or the sewer plant exposed? | RIGIS facility locations | Next |
@@ -90,7 +92,7 @@ The same steps can be run again with higher water, for example 1, 2, 3 and 5 fee
 
 1. Answer the three "Now" questions.
 2. Estimate 100-year damage with the National Structure Inventory, and check its values against the city's.
-3. Repeat it with 1, 2, 3 and 5 feet of sea level rise.
+3. Repeat it with 1, 3, 5 and 7 feet of sea level rise.
 4. Add people and insurance: who is exposed, and who isn't covered.
 
 Dollar estimates should be published by neighborhood, not by house. They aren't accurate enough for a single home, and they could affect its owner.
