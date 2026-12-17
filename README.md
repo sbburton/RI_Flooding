@@ -1,55 +1,81 @@
 # Warwick flood exposure
 
-**Question:** How many buildings in Warwick, RI sit in FEMA's 1% annual chance floodplain (the Special Flood Hazard Area), and where do they cluster?
+**Question:** How many buildings in Warwick, RI sit in FEMA's 1% annual chance floodplain (the Special Flood Hazard Area, or SFHA), and where do they cluster?
 
-**Answer:** 1,611 of 32,949 Microsoft building footprints (4.9%) touch the SFHA. Counting by building centroid gives 1,335 (4.1%). Of the 1,611, 1,242 have 90% or more of their footprint inside the SFHA, and 110 have less than 10%.
+**Answer so far:** 1,611 of 32,949 building footprints (4.9%) touch the SFHA. Where they cluster comes next, with the hexagon map.
 
-**Second source (in progress):** the same count with RIGIS's 2022 lidar-derived footprints, to see how much the choice of building data changes the answer.
+## Why
 
-The analysis runs inside Databricks: spatial SQL joins, H3 roll-ups, and a Leaflet map on top. The data and the analysis stay in the warehouse, and only the results go out to a map.
+I live near the shoreline in Warwick, and I wanted to know how flooding affects the housing stock here. This project sets a baseline: which buildings are in FEMA's mapped floodplain today, using building footprints from two sources and dates. From there, I plan to model how climate change could increase that exposure, and what it could mean for planning and insurance in the city.
 
-## Stack
+## Results
 
-- Databricks Free Edition: Unity Catalog, serverless SQL warehouse, notebooks, jobs, Databricks Assistant
-- Spatial SQL (`st_intersects`, `st_contains`, `st_transform`) and H3 (`h3_longlatash3`, `h3_coverash3`)
+| Measure | Buildings | Share of all buildings |
+| --- | --- | --- |
+| Any part of the footprint touches the SFHA | 1,611 | 4.9% |
+| Center point is in the SFHA | 1,335 | 4.1% |
+| At least 90% of the footprint is in the SFHA | 1,242 | 3.8% |
+| Touches the SFHA, but less than 10% is inside | 110 | 0.3% |
+
+These use Microsoft's building footprints. The same count with RIGIS's 2022 footprints is in progress, to see how much the choice of building data changes the answer.
+
+## Method and limits
+
+**Method**
+- The data is clipped to Warwick locally in Python, then loaded into Databricks. The spatial joins run there in SQL.
+- "In the floodplain" depends on the definition, so buildings are counted by any overlap, by center point and by share of footprint.
+- The counts were recomputed separately in geopandas, and they match the Databricks results exactly.
+- Shapes are stored as longitude and latitude (EPSG 4326). Areas in acres and square feet are measured in UTM zone 19N (EPSG 26919).
+
+**Limits**
+- **Exposure isn't risk.** There are no first-floor elevations or flood depths here, so a building in the SFHA could still sit above the flood level.
+- **A footprint isn't always a home.** It can be a garage, a shed or a business.
+- **The Microsoft footprints have no dates.** The Rhode Island file doesn't say when its imagery was taken, so newer buildings may be missing.
+- **The RIGIS 2022 footprints come from automated lidar processing.** They can include things that aren't buildings, such as boats and shipping containers.
+- **Small overlaps may not be real.** A building that barely touches the SFHA could just be the two datasets not lining up.
+- **This is today's map.** FEMA's floodplain doesn't account for future sea level rise.
+- A few buildings on the town line are counted even though they're partly outside Warwick.
+
+## Tools
+
+- Databricks Free Edition: Unity Catalog, Delta tables and a serverless SQL warehouse
+- Spatial SQL: `st_intersects`, `st_contains`, `st_intersection`, `st_transform`
 - Python with geopandas for local prep
-- Leaflet for the map
 
 ## Data
 
-Download each into `data/raw` and unzip it there.
+The raw data isn't in this repo. Download each layer into `data/raw` and unzip it there.
 
-| Layer | Source | File |
-| --- | --- | --- |
-| Flood zones | [FEMA Map Service Center](https://msc.fema.gov/portal/advanceSearch): Search All Products > Rhode Island > National Flood Hazard Layer | `NFHL_44_<date>.gdb`, layer `S_FLD_HAZ_AR` |
-| Buildings | [Microsoft US Building Footprints](https://github.com/microsoft/USBuildingFootprints) | `RhodeIsland.geojson` |
-| Town boundary | [RIGIS](https://www.rigis.org): municipal boundaries | a shapefile or GeoJSON with "municipal" in the name |
-| Buildings, second source (optional) | [RIGIS](https://www.rigis.org): FACILITY Building Footprints 2022, derived from the 2022 statewide lidar | `FACILITY_Building_Footprints_2022*.geojson` |
-
-The raw data isn't in this repo. Download it from the sources above.
-
-**Credits:** flood zones from FEMA's National Flood Hazard Layer (a US government work, public domain). Building footprints from Microsoft, licensed under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). Town boundary and 2022 building footprints from the Rhode Island Geographic Information System (RIGIS).
+| Layer | Source | Date | File |
+| --- | --- | --- | --- |
+| Flood zones | [FEMA Map Service Center](https://msc.fema.gov/portal/advanceSearch): Search All Products > Rhode Island > National Flood Hazard Layer | Released 2026-06-22 | `NFHL_44_<date>.gdb`, layer `S_FLD_HAZ_AR` |
+| Buildings | [Microsoft US Building Footprints](https://github.com/microsoft/USBuildingFootprints) | Not given | `RhodeIsland.geojson` |
+| Buildings, second source | [RIGIS](https://www.rigis.org): FACILITY Building Footprints 2022, from the 2022 statewide lidar | 2022 | `FACILITY_Building_Footprints_2022*` |
+| Town boundary | [RIGIS](https://www.rigis.org): municipal boundaries | 1997 | a shapefile or GeoJSON with "municipal" in the name |
 
 ## How to rerun
 
-| Step | Where | File |
+You need Python 3.12 and a Databricks workspace.
+
+| Step | Where | What to run |
 | --- | --- | --- |
 | Set up Python | PC, project folder | `python -m venv .venv`, `.venv\Scripts\activate`, `pip install -r requirements.txt` |
-| Prep the data | PC | `python prep/prep_data.py` (writes `data/out`) |
-| Module 1: Workspace setup | Databricks SQL Editor | `sql/01_setup.sql`, then upload `data/out/*` to the volume |
-| Module 2: Load data | SQL Editor | `sql/02_load.sql` |
-| Module 3: Spatial SQL | SQL Editor | `sql/03_spatial_sql.sql` |
-| Module 3b (optional): Compare footprint sources | SQL Editor | `sql/03b_compare_footprints.sql` |
-| Module 4: H3 aggregation | SQL Editor | `sql/04_h3.sql` |
-| Module 5: Notebook, Assistant, job | Databricks notebook | the SQL files above plus `notebooks/python_cells.py` |
-| Module 6: Map | Notebook, then PC | export cell in `notebooks/python_cells.py`, then `cd web` and `python -m http.server 8000` |
+| Prep the data | PC | `python prep/prep_data.py` (writes to `data/out`) |
+| 1. Set up the workspace | Databricks SQL Editor | `sql/01_setup.sql`, then upload the Parquet files in `data/out` to the volume |
+| 2. Load the data | SQL Editor | `sql/02_load.sql` |
+| 3. Count buildings in the SFHA | SQL Editor | `sql/03_spatial_sql.sql` |
 
-## Status
+## Next
 
-- [x] Data prep: clip FEMA flood zones and building footprints to Warwick (local Python)
-- [x] Modules 1 and 2: load into Delta tables with GEOMETRY columns
-- [x] Module 3: count buildings in the SFHA, by intersects, centroid and share of footprint
-- [ ] Module 4: H3 roll-up, hot spots, H3-indexed join
-- [ ] Module 6: map of the hexagons
-- [ ] Module 3b: Microsoft vs RIGIS 2022 footprints
-- [ ] Module 5: notebook, Databricks Assistant, scheduled job
+- [ ] Step 3b: compare the Microsoft footprints with RIGIS 2022
+- [ ] Step 4: roll the results up to H3 hexagons and find the hot spots
+- [ ] Step 5: put the analysis in a scheduled notebook
+- [ ] Step 6: map the hexagons with Leaflet
+- [ ] Model how climate change could increase the number of exposed buildings
+
+## License and credits
+
+The code is under the [MIT License](LICENSE). The data keeps its own terms:
+- **Flood zones:** FEMA National Flood Hazard Layer, a US government work in the public domain
+- **Buildings:** Microsoft, under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/)
+- **Town boundary and 2022 buildings:** Rhode Island Geographic Information System (RIGIS)
