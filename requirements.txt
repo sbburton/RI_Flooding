@@ -1,3 +1,4 @@
-geopandas
-pyogrio
-pyarrow
+geopandas==1.2.1
+pandas==3.1.2
+pyarrow==26.0.1
+pyogrio==0.13.0
