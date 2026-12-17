@@ -1,0 +1,16 @@
+# Data stays local; the README says where to download it
+data/raw/*
+data/out/*
+!data/raw/.gitkeep
+!data/out/.gitkeep
+*.parquet
+*.gdb/
+*.zip
+*.geojson
+# Except the map's hexagon summary, so the map works when published
+!web/h3_exposure.geojson
+
+# Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
