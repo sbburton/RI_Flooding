@@ -19,3 +19,4 @@ One entry per work session: what I did, what broke, and how I fixed it.
 - **Step 3, Part 5 (footprint share in the SFHA):** of the 1,611 buildings that touch the SFHA, 1,242 have 90% or more of their footprint inside, 95 have 50 to 90%, 164 have 10 to 50%, and 110 have under 10%. 1,337 are at least half inside, within 2 of the centroid count (1,335). The other 274 are mostly outside, and 110 of those barely clip the line.
 - **Checked:** recomputed the counts and share groups locally in geopandas. All of them match Databricks.
 - **Found:** 6 of the 184 SFHA polygons have small geometry errors, such as self-intersections. Repairing them with `make_valid` didn't change either count.
+- **Step 4 (H3 hexagons):** built the `h3_exposure` table at resolution 9. The H3-indexed join gives 1,335 buildings by center point, the same as the plain spatial join in Step 3.

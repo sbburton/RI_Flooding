@@ -25,6 +25,8 @@ These use Microsoft's building footprints. The same count with RIGIS's 2022 foot
 - The data is clipped to Warwick locally in Python, then loaded into Databricks. The spatial joins run there in SQL.
 - "In the floodplain" depends on the definition, so buildings are counted by any overlap, by center point and by share of footprint.
 - The counts were recomputed separately in geopandas, and they match the Databricks results exactly.
+- Buildings are grouped by center point into H3 hexagons of about 0.1 km² (resolution 9), to show where exposure clusters.
+- Running the center-point count a second way, by matching H3 cells first, also gives 1,335.
 - Shapes are stored as longitude and latitude (EPSG 4326). Areas in acres and square feet are measured in UTM zone 19N (EPSG 26919).
 
 **Limits**
@@ -40,6 +42,7 @@ These use Microsoft's building footprints. The same count with RIGIS's 2022 foot
 
 - Databricks Free Edition: Unity Catalog, Delta tables and a serverless SQL warehouse
 - Spatial SQL: `st_intersects`, `st_contains`, `st_intersection`, `st_transform`
+- H3 hexagons: `h3_longlatash3`, `h3_coverash3`
 - Python with geopandas for local prep
 
 ## Data
@@ -64,11 +67,11 @@ You need Python 3.12 and a Databricks workspace.
 | 1. Set up the workspace | Databricks SQL Editor | `sql/01_setup.sql`, then upload the Parquet files in `data/out` to the volume |
 | 2. Load the data | SQL Editor | `sql/02_load.sql` |
 | 3. Count buildings in the SFHA | SQL Editor | `sql/03_spatial_sql.sql` |
+| 4. Group the results into hexagons | SQL Editor | `sql/04_h3.sql` |
 
 ## Next
 
 - [ ] Step 3b: compare the Microsoft footprints with RIGIS 2022
-- [ ] Step 4: roll the results up to H3 hexagons and find the hot spots
 - [ ] Step 5: put the analysis in a scheduled notebook
 - [ ] Step 6: map the hexagons with Leaflet
 - [ ] Model how climate change could increase the number of exposed buildings
