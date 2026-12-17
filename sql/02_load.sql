@@ -1,4 +1,4 @@
--- Module 2: Load data
+-- Step 2: Load data
 -- Turn each Parquet file into a Delta table with a GEOMETRY column (SRID 4326).
 
 CREATE OR REPLACE TABLE workspace.gis_lab.flood AS

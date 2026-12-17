@@ -98,7 +98,7 @@ def main():
     print(f"\n{len(flood):,} flood polygons ({sfha:,} in the SFHA), {len(bldg):,} Microsoft buildings")
     if rigis_file:
         print(f"{len(rigis):,} RIGIS 2022 buildings")
-    print("Write those counts in docs/lab-log.md. Module 2 checks them against Databricks.")
+    print("Write those counts in docs/lab-log.md. Step 2 checks them against Databricks.")
 
 
 if __name__ == "__main__":
