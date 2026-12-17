@@ -1,8 +1,14 @@
-# Warwick flood exposure
+# Building flood exposure in Warwick, Rhode Island
 
 **Question:** How many buildings in Warwick, RI sit in FEMA's 1% annual chance floodplain (the Special Flood Hazard Area, or SFHA), and where do they cluster?
 
-**Answer so far:** 1,611 of 32,949 building footprints (4.9%) touch the SFHA. Where they cluster comes next, with the hexagon map.
+**Answer:** 1,611 of 32,949 building footprints (4.9%) touch the SFHA. The biggest clusters are around Oakland Beach and Warwick Cove, and around Conimicut Point. Ten of the 165 largest hexagons hold 66% of these buildings.
+
+![Map of Warwick with hexagons shaded by the share of buildings in the floodplain. The darkest areas are along the shoreline.](docs/map-city.png)
+
+Zoomed in, the map shows each building. Orange ones touch the flood zone, shown in teal:
+
+![Street-level map of Oakland Beach with buildings in the flood zone in orange and other buildings in gray.](docs/map-street.png)
 
 ## Why
 
@@ -25,7 +31,7 @@ These use Microsoft's building footprints. The same count with RIGIS's 2022 foot
 - The data is clipped to Warwick locally in Python, then loaded into Databricks. The spatial joins run there in SQL.
 - "In the floodplain" depends on the definition, so buildings are counted by any overlap, by center point and by share of footprint.
 - The counts were recomputed separately in geopandas, and they match the Databricks results exactly.
-- Buildings are grouped by center point into H3 hexagons of about 0.1 km² (resolution 9), to show where exposure clusters.
+- Buildings are grouped by center point into H3 hexagons, to show where exposure clusters. The map uses four sizes, from about 185 acres down to half an acre.
 - Running the center-point count a second way, by matching H3 cells first, also gives 1,335.
 - Shapes are stored as longitude and latitude (EPSG 4326). Areas in acres and square feet are measured in UTM zone 19N (EPSG 26919).
 
@@ -35,6 +41,7 @@ These use Microsoft's building footprints. The same count with RIGIS's 2022 foot
 - **The Microsoft footprints have no dates.** The Rhode Island file doesn't say when its imagery was taken, so newer buildings may be missing.
 - **The RIGIS 2022 footprints come from automated lidar processing.** They can include things that aren't buildings, such as boats and shipping containers.
 - **Small overlaps may not be real.** A building that barely touches the SFHA could just be the two datasets not lining up.
+- **Dark hexagons can hold few buildings.** They show a percentage, so one building out of one counts as 100%. Hover over a hexagon to see the count.
 - **This is today's map.** FEMA's floodplain doesn't account for future sea level rise.
 - A few buildings on the town line are counted even though they're partly outside Warwick.
 
@@ -43,6 +50,7 @@ These use Microsoft's building footprints. The same count with RIGIS's 2022 foot
 - Databricks Free Edition: Unity Catalog, Delta tables and a serverless SQL warehouse
 - Spatial SQL: `st_intersects`, `st_contains`, `st_intersection`, `st_transform`
 - H3 hexagons: `h3_longlatash3`, `h3_coverash3`
+- Leaflet and h3-js for the web map
 - Python with geopandas for local prep
 
 ## Data
@@ -68,12 +76,14 @@ You need Python 3.12 and a Databricks workspace.
 | 2. Load the data | SQL Editor | `sql/02_load.sql` |
 | 3. Count buildings in the SFHA | SQL Editor | `sql/03_spatial_sql.sql` |
 | 4. Group the results into hexagons | SQL Editor | `sql/04_h3.sql` |
+| 6. Build the map layers | SQL Editor | `sql/06_map_layers.sql` |
+| Export the layers | Databricks notebook | the Step 6 cell in `notebooks/python_cells.py`, then download the four files into `web/` |
+| Open the map | PC | `cd web`, `python -m http.server 8000`, then go to http://localhost:8000 |
 
 ## Next
 
 - [ ] Step 3b: compare the Microsoft footprints with RIGIS 2022
 - [ ] Step 5: put the analysis in a scheduled notebook
-- [ ] Step 6: map the hexagons with Leaflet
 - [ ] Model how climate change could increase the number of exposed buildings
 
 ## License and credits

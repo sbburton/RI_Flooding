@@ -20,3 +20,6 @@ One entry per work session: what I did, what broke, and how I fixed it.
 - **Checked:** recomputed the counts and share groups locally in geopandas. All of them match Databricks.
 - **Found:** 6 of the 184 SFHA polygons have small geometry errors, such as self-intersections. Repairing them with `make_valid` didn't change either count.
 - **Step 4 (H3 hexagons):** built the `h3_exposure` table at resolution 9. The H3-indexed join gives 1,335 buildings by center point, the same as the plain spatial join in Step 3.
+- **Step 6 (map):** built a Leaflet map of the hexagons, then improved it: gray basemap, four hexagon sizes that change with zoom, buildings at street level (orange if they touch the SFHA), the flood zone, the city boundary, and layer switches.
+- **Checked:** all four exported files match a separate geopandas rebuild exactly.
+- **Found:** 29 of the 58 darkest hexagons on the first map held fewer than 10 buildings, so a high percentage doesn't always mean many buildings.
