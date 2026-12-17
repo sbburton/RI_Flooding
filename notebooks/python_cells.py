@@ -1,5 +1,5 @@
 # Python cells to paste into the Databricks notebook (Steps 5 and 6).
-# When the notebook works, export it (File > Export) into this folder.
+# The Step 5 cells are a draft and haven't been run yet. The Step 6 cell has.
 
 # --- Step 5: read the result and show the top hexagons ---------------------
 df = spark.table("workspace.gis_lab.h3_exposure")
