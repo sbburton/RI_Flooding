@@ -11,28 +11,50 @@ display(df.filter("buildings >= 10").orderBy("sfha_buildings", ascending=False).
 # Check whether it buffered in degrees or meters. If degrees, fix it with
 # st_transform to 26919 first, and log it in docs/lab-log.md.
 
-# --- Step 6: export the hexagons as GeoJSON to the volume ------------------
+# --- Step 6: export the map layers to the volume -----------------------------
 import json
 
-rows = spark.sql("""
-  SELECT h3, buildings, sfha_buildings, pct_sfha, h3_boundaryasgeojson(h3) AS g
-  FROM workspace.gis_lab.h3_exposure
-""").collect()
+OUT = "/Volumes/workspace/gis_lab/raw/"
 
-fc = {"type": "FeatureCollection", "features": [
-    {"type": "Feature",
-     "geometry": json.loads(r.g),
-     "properties": {"h3": str(r.h3),                # H3 IDs are 64-bit; JavaScript needs a string
-                    "buildings": r.buildings,
-                    "sfha_buildings": r.sfha_buildings,
-                    "pct_sfha": float(r.pct_sfha)}}
-    for r in rows]}
+def trim(coords, digits):
+    """Round coordinates to keep the files small (6 digits is about 10 cm, 5 about 1 m)."""
+    if isinstance(coords, (int, float)):
+        return round(coords, digits)
+    return [trim(c, digits) for c in coords]
 
-with open("/Volumes/workspace/gis_lab/raw/h3_exposure.geojson", "w") as f:
-    json.dump(fc, f)
+def save(name, data):
+    with open(OUT + name, "w") as f:
+        json.dump(data, f, separators=(",", ":"))
 
-# Check: should say 32,949 buildings and 1,611 in the SFHA, the same as Step 3.
-print(f"{len(rows)} hexagons, {sum(r.buildings for r in rows):,} buildings, "
-      f"{sum(r.sfha_buildings for r in rows):,} in the SFHA")
+def features(rows, props, digits):
+    out = []
+    for r in rows:
+        g = json.loads(r.geojson)
+        out.append({"type": "Feature", "properties": props(r),
+                    "geometry": {"type": g["type"], "coordinates": trim(g["coordinates"], digits)}})
+    return {"type": "FeatureCollection", "features": out}
 
-# Then download h3_exposure.geojson from Catalog Explorer into this project's web/ folder.
+# Hexagons: only cell IDs and counts. The map works out each shape from its ID.
+sizes = {}
+for r in spark.table("workspace.gis_lab.h3_exposure_multi").collect():
+    sizes.setdefault(str(r.res), []).append([r.h3, r.buildings, r.sfha_buildings])
+save("h3_exposure.json", sizes)
+
+buildings = spark.table("workspace.gis_lab.map_buildings").collect()
+save("buildings.geojson", features(buildings, lambda r: {"sfha": r.in_sfha, "pct": r.pct_inside}, 6))
+
+sfha = spark.table("workspace.gis_lab.map_sfha").collect()
+save("sfha.geojson", features(sfha, lambda r: {"zone": r.zone}, 5))
+
+boundary = spark.table("workspace.gis_lab.map_boundary").collect()
+save("boundary.geojson", features(boundary, lambda r: {"name": "Warwick"}, 5))
+
+# Check: 32,949 buildings and 1,611 in the SFHA on every line, the same as Step 3.
+for res in sorted(sizes, key=int):
+    print(f"Resolution {res}: {len(sizes[res]):,} hexagons, {sum(c[1] for c in sizes[res]):,} buildings, "
+          f"{sum(c[2] for c in sizes[res]):,} in the SFHA")
+print(f"Buildings: {len(buildings):,}, {sum(r.in_sfha for r in buildings):,} in the SFHA")
+print(f"Flood zone polygons: {len(sfha)} (should be 184)")
+print(f"City boundary: {len(boundary)} (should be 1)")
+
+# Then download the four files from Catalog Explorer into this project's web/ folder.
