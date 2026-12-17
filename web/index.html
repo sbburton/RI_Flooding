@@ -21,6 +21,14 @@
   .legend div + div { margin-top: 8px; }
   .legend .line { display: inline-block; width: 16px; margin-right: 6px; vertical-align: 4px; border-top: 2.5px solid #111; }
   .leaflet-control-layers { font: 13px/1.6 system-ui, sans-serif; }
+  /* Phones: a smaller legend, so it covers less of the map */
+  @media (max-width: 600px) {
+    header h1 { font-size: 17px; }
+    header p { font-size: 13px; }
+    .legend { padding: 6px 8px; font-size: 11px; line-height: 1.35; max-width: 150px; }
+    .legend i { width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+    .legend div + div { margin-top: 4px; }
+  }
 </style>
 </head>
 <body>
@@ -103,7 +111,7 @@ function draw() {
 
 const load = name => fetch(name).then(r => r.ok ? r.json() : null).catch(() => null);
 Promise.all(['h3_exposure.json', 'buildings.geojson', 'sfha.geojson', 'boundary.geojson'].map(load)).then(([hex, bldg, sfha, city]) => {
-  const control = L.control.layers(null, null, { collapsed: false }).addTo(map);
+  const control = L.control.layers(null, null, { collapsed: window.innerWidth <= 600 }).addTo(map);
   if (hex)  { hexData = hex; control.addOverlay(hexagons.addTo(map), 'Hexagons'); }
   if (bldg) { bldgData = bldg.features; control.addOverlay(buildings.addTo(map), 'Buildings (zoom in)'); }
   if (sfha) {
