@@ -2,7 +2,7 @@
 
 **Question:** How many buildings in Warwick, RI sit in FEMA's 1% annual chance floodplain (the Special Flood Hazard Area, or SFHA), and where do they cluster?
 
-**Answer:** 1,611 of 32,949 building footprints (4.9%) touch the SFHA. The biggest clusters are around Oakland Beach and Warwick Cove, and around Conimicut Point. Ten of the 165 largest hexagons hold 66% of these buildings.
+**Answer:** 1,611 of 32,949 building footprints (4.9%) touch the SFHA. The biggest clusters are around Oakland Beach and Warwick Cove, and around Conimicut Point. On the zoomed-out map, 10 of the 165 hexagons hold 66% of these buildings.
 
 **[Open the interactive map](https://sbburton.github.io/RI_Flooding/web/)**
 
@@ -63,8 +63,8 @@ The raw data isn't in this repo, only the finished map layers in `web/`. Downloa
 | --- | --- | --- | --- |
 | Flood zones | [FEMA Map Service Center](https://msc.fema.gov/portal/advanceSearch): Search All Products > Rhode Island > National Flood Hazard Layer | Released 2026-06-22 | `NFHL_44_<date>.gdb`, layer `S_FLD_HAZ_AR` |
 | Buildings | [Microsoft US Building Footprints](https://github.com/microsoft/USBuildingFootprints) | Not given | `RhodeIsland.geojson` |
-| Buildings, second source | [RIGIS](https://www.rigis.org): FACILITY Building Footprints 2022, from the 2022 statewide lidar | 2022 | `FACILITY_Building_Footprints_2022*` |
-| Town boundary | [RIGIS](https://www.rigis.org): municipal boundaries | 1997 | a shapefile or GeoJSON with "municipal" in the name |
+| Buildings, second source | [RIGIS Building Footprints (2022)](https://www.rigis.org/datasets/58445d31693b4f80846c6f0e837c2859), from the 2022 statewide lidar | 2022 | `FACILITY_Building_Footprints_2022*` |
+| Town boundary | [RIGIS Municipalities (1997)](https://www.rigis.org/datasets/9993ee194a024b21bfa6ae286de0d1f6) | 1997 | a shapefile or GeoJSON with "municipal" in the name |
 
 ## How to rerun
 
@@ -96,4 +96,4 @@ The [project notes](docs/project-notes.md) cover the open questions, and where t
 The code is under the [MIT License](LICENSE). The data keeps its own terms ([details for the map files](web/DATA-LICENSE.md)):
 - **Flood zones:** FEMA National Flood Hazard Layer, a US government work in the public domain
 - **Buildings:** Microsoft, under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/)
-- **Town boundary and 2022 buildings:** Rhode Island Geographic Information System (RIGIS)
+- **Town boundary and 2022 buildings:** Rhode Island Geographic Information System (RIGIS). RIGIS credits the boundary to the Rhode Island Department of Transportation, and the buildings to USGS and Fugro.
