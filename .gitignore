@@ -7,6 +7,10 @@ data/out/*
 *.gdb/
 *.zip
 *.geojson
+# Except the layers the published map needs
+!web/buildings.geojson
+!web/sfha.geojson
+!web/boundary.geojson
 
 # Python
 .venv/
