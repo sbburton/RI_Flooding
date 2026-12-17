@@ -7,8 +7,6 @@ data/out/*
 *.gdb/
 *.zip
 *.geojson
-# Except the map's hexagon summary, so the map works when published
-!web/h3_exposure.geojson
 
 # Python
 .venv/

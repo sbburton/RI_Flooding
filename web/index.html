@@ -1,29 +1,124 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Warwick flood exposure</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Flood Exposure in Warwick, Rhode Island</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>html, body, #map { height: 100%; margin: 0; }</style>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; }
+  #map { flex: 1; min-height: 0; }
+  header { padding: 10px 16px; font-family: system-ui, sans-serif; color: #222; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 2px 0 0; font-size: 14px; color: #555; }
+  /* Turn the street map into a quiet gray background so the data stands out */
+  .leaflet-tile-pane { filter: grayscale(1) contrast(0.65) brightness(1.2); }
+  .legend { background: #fff; padding: 10px 12px; border-radius: 4px; box-shadow: 0 1px 4px #0005;
+            font: 13px/1.5 system-ui, sans-serif; color: #222; max-width: 210px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; margin-right: 6px;
+              vertical-align: -2px; border: 1px solid #777; }
+  .legend div + div { margin-top: 8px; }
+  .legend .line { display: inline-block; width: 16px; margin-right: 6px; vertical-align: 4px; border-top: 2.5px solid #111; }
+  .leaflet-control-layers { font: 13px/1.6 system-ui, sans-serif; }
+</style>
 </head>
 <body>
+<header>
+  <h1>Building Flood Exposure in Warwick, Rhode Island</h1>
+  <p>Buildings that touch FEMA's 1% annual chance floodplain, the Special Flood Hazard Area (SFHA)</p>
+</header>
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/h3-js@4.5.0/dist/h3-js.umd.js"></script>
 <script>
 // Serve this folder with: python -m http.server 8000   (fetch won't work from file://)
-const map = L.map('map').setView([41.70, -71.42], 12);
+const BUILDING_ZOOM = 16;   // buildings appear from this zoom level in
+const map = L.map('map', { preferCanvas: true }).setView([41.70, -71.42], 12);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap contributors | Flood zones: FEMA NFHL | Buildings: Microsoft (ODbL)'
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Flood zones: FEMA NFHL | Buildings: Microsoft (ODbL) | City boundary: RIGIS'
 }).addTo(map);
 
-const color = p => p >= 50 ? '#08306b' : p >= 25 ? '#2171b5' : p >= 10 ? '#6baed6' : p > 0 ? '#c6dbef' : '#f7f7f7';
+// Percent of buildings in the SFHA: lowest value for each color, highest first
+const CLASSES = [[50, '#08306b', '50% or more'], [25, '#2171b5', '25 to 50%'],
+                 [10, '#6baed6', '10 to 25%'], [0.0001, '#c6dbef', 'Under 10%'], [0, '#ffffff', 'None']];
+const color = p => CLASSES.find(c => p >= c[0])[1];
+const IN = '#e6550d', OUT = '#8c8c8c', FLOOD = '#00a5b5';
 
-fetch('h3_exposure.geojson').then(r => r.json()).then(data => {
-  L.geoJSON(data, {
-    style: f => ({ color: '#555', weight: 0.5, fillOpacity: 0.7, fillColor: color(f.properties.pct_sfha) }),
-    onEachFeature: (f, layer) => layer.bindTooltip(
-      `${f.properties.sfha_buildings} of ${f.properties.buildings} buildings in the SFHA (${f.properties.pct_sfha}%)`)
-  }).addTo(map);
+// Smaller hexagons as you zoom in: H3 resolution 8 for the city, 11 for a street
+const resForZoom = z => z <= 12 ? 8 : z <= 14 ? 9 : z <= 15 ? 10 : 11;
+const ACRES = { 8: '185 acres', 9: '27 acres', 10: '4 acres', 11: 'half an acre' };
+
+const hexagons = L.layerGroup(), buildings = L.layerGroup();
+let flood, boundary, hexData, bldgData;
+
+// The flood zone sits under everything else and ignores the mouse
+map.createPane('flood').style.zIndex = 350;
+map.getPane('flood').style.pointerEvents = 'none';
+// The city boundary sits on top, and also ignores the mouse
+map.createPane('boundary').style.zIndex = 450;
+map.getPane('boundary').style.pointerEvents = 'none';
+
+const legend = L.control({ position: 'bottomright' });
+legend.onAdd = () => L.DomUtil.create('div', 'legend');
+legend.addTo(map);
+const key = (c, text) => `<i style="background:${c}"></i>${text}`;
+
+// Redraw only what's on screen, so thousands of shapes stay fast
+function draw() {
+  const zoom = map.getZoom(), res = resForZoom(zoom), view = map.getBounds().pad(0.2);
+  const showHex = hexData && map.hasLayer(hexagons);
+  const wantBldg = bldgData && map.hasLayer(buildings), showBldg = wantBldg && zoom >= BUILDING_ZOOM;
+  hexagons.clearLayers();
+  buildings.clearLayers();
+
+  if (showHex) for (const [cell, total, sfha] of hexData[res]) {
+    if (!view.contains(h3.cellToLatLng(cell))) continue;
+    const pct = 100 * sfha / total;
+    L.polygon(h3.cellToBoundary(cell), {
+      color: '#555', weight: 0.5, fillColor: color(pct),
+      fillOpacity: !sfha ? 0.2 : showBldg ? 0.25 : res >= 10 ? 0.5 : 0.7   // fade behind buildings
+    }).bindTooltip(`${sfha} of ${total} buildings in the SFHA (${pct.toFixed(1)}%)`, { sticky: true }).addTo(hexagons);
+  }
+
+  if (showBldg) for (const f of bldgData) {
+    const ring = f.geometry.type === 'Polygon' ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0];
+    if (!view.contains([ring[0][1], ring[0][0]])) continue;
+    const { sfha, pct } = f.properties;
+    L.geoJSON(f, { style: { color: sfha ? '#8c2d04' : '#5f5f5f', weight: 0.8, fillColor: sfha ? IN : OUT, fillOpacity: 0.75 } })
+      .bindTooltip(sfha ? `In the SFHA: ${pct < 1 ? 'under 1' : pct}% of the footprint` : 'Not in the SFHA', { sticky: true })
+      .addTo(buildings);
+  }
+
+  const parts = [];
+  if (showHex) parts.push('<b>Share of buildings in the SFHA</b><br>' + CLASSES.map(c => key(c[1], c[2])).join('<br>') +
+                          `<br>Each hexagon: about ${ACRES[res]}`);
+  if (showBldg) parts.push('<b>Buildings</b><br>' + key(IN, 'Touches the SFHA') + '<br>' + key(OUT, 'Outside the SFHA'));
+  else if (wantBldg) parts.push('Zoom in to see buildings');
+  if (flood && map.hasLayer(flood)) parts.push(key(FLOOD + '66', 'Flood zone (SFHA)'));
+  if (boundary && map.hasLayer(boundary)) parts.push('<span class="line"></span>City boundary');
+  legend.getContainer().innerHTML = parts.map(p => `<div>${p}</div>`).join('') || 'Turn on a layer';
+}
+
+const load = name => fetch(name).then(r => r.ok ? r.json() : null).catch(() => null);
+Promise.all(['h3_exposure.json', 'buildings.geojson', 'sfha.geojson', 'boundary.geojson'].map(load)).then(([hex, bldg, sfha, city]) => {
+  const control = L.control.layers(null, null, { collapsed: false }).addTo(map);
+  if (hex)  { hexData = hex; control.addOverlay(hexagons.addTo(map), 'Hexagons'); }
+  if (bldg) { bldgData = bldg.features; control.addOverlay(buildings.addTo(map), 'Buildings (zoom in)'); }
+  if (sfha) {
+    flood = L.geoJSON(sfha, { pane: 'flood', renderer: L.canvas({ pane: 'flood' }), interactive: false,
+                              style: { color: FLOOD, weight: 1, fillColor: FLOOD, fillOpacity: 0.3 } });
+    control.addOverlay(flood, 'Flood zone (SFHA)');
+  }
+  if (city) {
+    boundary = L.geoJSON(city, { pane: 'boundary', renderer: L.canvas({ pane: 'boundary' }), interactive: false,
+                                 style: { color: '#111', weight: 2.5, fill: false } });
+    control.addOverlay(boundary.addTo(map), 'City boundary');
+  }
+  map.on('moveend overlayadd overlayremove', draw);
+  draw();
+  if (!hex && !bldg && !sfha && !city) legend.getContainer().textContent = "Couldn't load the map data. Run the Step 6 export first.";
 });
 </script>
 </body>
