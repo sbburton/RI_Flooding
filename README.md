@@ -4,6 +4,8 @@
 
 **Answer:** 1,611 of 32,949 building footprints (4.9%) touch the SFHA. The biggest clusters are around Oakland Beach and Warwick Cove, and around Conimicut Point. Ten of the 165 largest hexagons hold 66% of these buildings.
 
+**[Open the interactive map](https://sbburton.github.io/RI_Flooding/web/)**
+
 ![Map of Warwick with hexagons shaded by the share of buildings in the floodplain. The darkest areas are along the shoreline.](docs/map-city.png)
 
 Zoomed in, the map shows each building. Orange ones touch the flood zone, shown in teal:
@@ -55,7 +57,7 @@ These use Microsoft's building footprints. The same count with RIGIS's 2022 foot
 
 ## Data
 
-The raw data isn't in this repo. Download each layer into `data/raw` and unzip it there.
+The raw data isn't in this repo, only the finished map layers in `web/`. Download each layer into `data/raw` and unzip it there.
 
 | Layer | Source | Date | File |
 | --- | --- | --- | --- |
@@ -84,11 +86,14 @@ You need Python 3.12 and a Databricks workspace.
 
 - [ ] Step 3b: compare the Microsoft footprints with RIGIS 2022
 - [ ] Step 5: put the analysis in a scheduled notebook
-- [ ] Model how climate change could increase the number of exposed buildings
+- [ ] Estimate what a 100-year storm would cost, using building values and flood depths
+- [ ] Model how sea level rise could increase the number of exposed buildings and the cost
+
+The [project notes](docs/project-notes.md) cover the open questions, and where the data to answer them could come from.
 
 ## License and credits
 
-The code is under the [MIT License](LICENSE). The data keeps its own terms:
+The code is under the [MIT License](LICENSE). The data keeps its own terms ([details for the map files](web/DATA-LICENSE.md)):
 - **Flood zones:** FEMA National Flood Hazard Layer, a US government work in the public domain
 - **Buildings:** Microsoft, under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/)
 - **Town boundary and 2022 buildings:** Rhode Island Geographic Information System (RIGIS)

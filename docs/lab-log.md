@@ -23,3 +23,4 @@ One entry per work session: what I did, what broke, and how I fixed it.
 - **Step 6 (map):** built a Leaflet map of the hexagons, then improved it: gray basemap, four hexagon sizes that change with zoom, buildings at street level (orange if they touch the SFHA), the flood zone, the city boundary, and layer switches.
 - **Checked:** all four exported files match a separate geopandas rebuild exactly.
 - **Found:** 29 of the 58 darkest hexagons on the first map held fewer than 10 buildings, so a high percentage doesn't always mean many buildings.
+- **Planned:** wrote up the open questions in `docs/project-notes.md`. Tested the National Structure Inventory for Warwick: it has 1,328 structures in the SFHA by point, close to the 1,335 by center point here.
