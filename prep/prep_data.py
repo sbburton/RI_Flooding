@@ -43,9 +43,14 @@ def find(pattern, suffixes=None, required=True):
     return max(hits, key=lambda p: p.stat().st_mtime)
 
 
-def save(gdf, name):
+def save(gdf, name, decimals=6):
+    """Write a Parquet file with the geometry as WKT text.
+
+    6 decimal places is about 10 cm, plenty for these shapes and a smaller file.
+    decimals=-1 keeps full precision.
+    """
     df = pd.DataFrame(gdf.drop(columns="geometry"))
-    df["wkt"] = gdf.geometry.to_wkt().values
+    df["wkt"] = gdf.geometry.to_wkt(rounding_precision=decimals).values
     path = OUT / f"{name}.parquet"
     df.to_parquet(path, index=False)
     print(f"  {path.name}: {len(df):,} rows")
@@ -86,12 +91,20 @@ def main():
         id_col = next((c for c in ("bID", "OBJECTID") if c in rigis.columns), None)
         rigis = rigis.rename(columns={id_col: "rigis_bid"}) if id_col else rigis.assign(rigis_bid=None)
         rigis = rigis.reset_index(drop=True).reset_index(names="bldg_id")[["bldg_id", "rigis_bid", "geometry"]]
+        # A few source outlines cross or touch themselves, and h3_coverash3 in
+        # Databricks fails on invalid shapes. Repair only those; each keeps at
+        # least 95% of its area.
+        bad = ~rigis.is_valid
+        rigis.loc[bad, "geometry"] = rigis.geometry[bad].make_valid(method="structure", keep_collapsed=False)
+        print(f"  repaired {int(bad.sum())} invalid RIGIS outlines")
 
     print("Writing data/out:")
     save(flood, "warwick_flood")
     save(bldg, "warwick_buildings")
     if rigis_file:
-        save(rigis, "warwick_buildings_rigis")
+        # RIGIS outlines follow the lidar in steps smaller than 10 cm, so rounding
+        # them to 6 decimals breaks about 1,000 shapes. Keep full precision.
+        save(rigis, "warwick_buildings_rigis", decimals=-1)
     save(town, "warwick_boundary")
 
     sfha = int((flood["SFHA_TF"] == "T").sum())
