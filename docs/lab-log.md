@@ -29,3 +29,9 @@ One entry per work session: what I did, what broke, and how I fixed it.
 - **Found:** the RIGIS download has only 24 invalid outlines. The other 991 came from `prep_data.py`, which wrote coordinates rounded to 6 decimals (about 10 cm). RIGIS outlines follow the lidar in smaller steps, so rounding made them cross themselves, and in 130 a part collapsed to a single point.
 - **Fixed by:** writing the RIGIS file at full precision and repairing the 24 with `make_valid` in prep (each keeps at least 95% of its area). Part 1 now checks that none are invalid. That fixes the cause; the Part 2 patch only reached the H3 step, while Parts 3 and 5 still tested the broken shapes. The other three files came out byte-identical, so earlier results stand.
 - **Next:** the volume still holds the old RIGIS file, so a rerun of the fixed Step 3b failed the same way. Upload the fixed file, then rerun Step 3b.
+
+## 2026-12-18
+
+- **Step 3b results:** uploaded the fixed RIGIS file and reran. The comparison matches the local geopandas rebuild exactly. RIGIS has 2,158 of 38,602 footprints in the SFHA (5.6%), against Microsoft's 1,611 of 32,949 (4.9%). Where both sources show a building, they nearly agree (1,593 and 1,556). The gap comes from 602 footprints that only RIGIS has.
+- **Spot check:** looked up the smallest RIGIS-only footprints in Google Maps and found only cars and pavement. But that list starts with the smallest shapes (1 to 7 m²), so it was bound to look bad. The typical one is 51 m².
+- **Checked again with a random sample:** of 48 RIGIS-only footprints in the SFHA drawn over aerial photos, 22 looked like boats or vehicles, 17 like real houses, garages or sheds, 3 like something else, and 6 were unclear. Nearly all the boats are in boatyards, which sit in the flood zone by nature, so the error isn't spread evenly: it piles up in the places this project counts.

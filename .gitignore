@@ -1,6 +1,7 @@
 # Data stays local; the README says where to download it
 data/raw/*
 data/out/*
+data/check/
 !data/raw/.gitkeep
 !data/out/.gitkeep
 *.parquet

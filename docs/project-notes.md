@@ -68,7 +68,7 @@ STORMTOOLS isn't FEMA's map with more water added. It uses a cautious (upper 95%
 | **Buildings** | | |
 | How many buildings are in the 0.2% (500-year) zone, just past the line? | Flood zones already loaded | Now |
 | How many are in the coastal wave zone (VE), where damage is worst? | Flood zones already loaded | Now |
-| Does the count change with newer building data? | RIGIS 2022 footprints | Now |
+| Does the count change with newer building data? | RIGIS 2022 footprints | Done ([results](../README.md#does-the-building-data-change-the-answer)) |
 | How many were built before Warwick had flood maps? | Year built, date of the first map | Next |
 | Are people still building in the floodplain? | Year built, building permits | Next |
 | **Money** | | |
@@ -90,7 +90,7 @@ STORMTOOLS isn't FEMA's map with more water added. It uses a cautious (upper 95%
 
 ## Suggested order
 
-1. Answer the three "Now" questions.
+1. Answer the two remaining "Now" questions.
 2. Estimate 100-year damage with the National Structure Inventory, and check its values against the city's.
 3. Repeat it with 1, 3, 5 and 7 feet of sea level rise.
 4. Add people and insurance: who is exposed, and who isn't covered.

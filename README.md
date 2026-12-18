@@ -25,7 +25,16 @@ I live near the shoreline in Warwick, and I wanted to know how flooding affects 
 | At least 90% of the footprint is in the SFHA | 1,242 | 3.8% |
 | Touches the SFHA, but less than 10% is inside | 110 | 0.3% |
 
-These use Microsoft's building footprints. The same count with RIGIS's 2022 footprints is in progress, to see how much the choice of building data changes the answer.
+These use Microsoft's building footprints.
+
+### Does the building data change the answer?
+
+| Building data | Footprints | Touch the SFHA | Share |
+| --- | --- | --- | --- |
+| Microsoft (undated) | 32,949 | 1,611 | 4.9% |
+| RIGIS 2022 (from lidar) | 38,602 | 2,158 | 5.6% |
+
+RIGIS counts 547 more, but much of that gap isn't buildings. Where both sources show a building, the counts nearly agree: 1,593 in Microsoft and 1,556 in RIGIS. The gap comes from 602 footprints that only RIGIS has. In a random sample of 48 of those, compared with aerial photos, 22 looked like boats or vehicles, mostly in boatyards. Another 17 looked like real houses, garages or sheds, and the other 9 were something else or unclear.
 
 ## Method and limits
 
@@ -41,7 +50,7 @@ These use Microsoft's building footprints. The same count with RIGIS's 2022 foot
 - **Exposure isn't risk.** There are no first-floor elevations or flood depths here, so a building in the SFHA could still sit above the flood level.
 - **A footprint isn't always a home.** It can be a garage, a shed or a business.
 - **The Microsoft footprints have no dates.** The Rhode Island file doesn't say when its imagery was taken, so newer buildings may be missing.
-- **The RIGIS 2022 footprints come from automated lidar processing.** They can include things that aren't buildings, such as boats and shipping containers.
+- **The RIGIS 2022 footprints come from automated lidar processing.** They include things that aren't buildings, such as boats and vehicles. The check here was a small sample, and the photos may be from a different year than the lidar.
 - **Small overlaps may not be real.** A building that barely touches the SFHA could just be the two datasets not lining up.
 - **Dark hexagons can hold few buildings.** They show a percentage, so one building out of one counts as 100%. Hover over a hexagon to see the count.
 - **This is today's map.** FEMA's floodplain doesn't account for future sea level rise.
@@ -84,7 +93,7 @@ You need Python 3.12 and a Databricks workspace.
 
 ## Next
 
-- [ ] Step 3b: compare the Microsoft footprints with RIGIS 2022
+- [x] Step 3b: compare the Microsoft footprints with RIGIS 2022
 - [ ] Step 5: put the analysis in a scheduled notebook
 - [ ] Estimate what a 100-year storm would cost, using building values and flood depths
 - [ ] Model how sea level rise could increase the number of exposed buildings and the cost
